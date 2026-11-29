@@ -31,10 +31,13 @@ const { resolveBff } = require('./bff.cjs');
 // resolve here, so ICE falls through to a peer-reflexive path that drops.
 // WebRtcWgcRequireBorder makes Windows draw a yellow frame around a shared
 // window or screen. It stays off so a field trial cannot turn that frame on.
+// CalculateNativeWinOcclusion pauses the renderer when this window is covered,
+// which stalls the frame clock while the native preview keeps drawing.
 app.commandLine.appendSwitch(
   'disable-features',
-  'WebRtcHideLocalIpsWithMdns,WebRtcWgcRequireBorder',
+  'WebRtcHideLocalIpsWithMdns,WebRtcWgcRequireBorder,CalculateNativeWinOcclusion',
 );
+app.commandLine.appendSwitch('disable-renderer-backgrounding');
 /** The capture currently allowed to deliver one video frame to the page. */
 let mediaPump = null;
 ipcMain.on('native:media:ack', (event) => {

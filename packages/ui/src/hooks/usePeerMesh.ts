@@ -86,6 +86,10 @@ export function usePeerMesh({ selfId, active, token, send }: Options) {
     (stream: MediaStream | null) => mesh.current?.setLocalStream(stream),
     [],
   );
+  const setCapture = useCallback(
+    (stream: MediaStream | null) => mesh.current?.setCapture(stream),
+    [],
+  );
   const resetOutgoing = useCallback(() => mesh.current?.resetOutgoing(), []);
   /** Applies tile visibility: visible streamers are watched at their quality, the rest are paused. */
   const applyVisibility = useCallback(
@@ -107,6 +111,7 @@ export function usePeerMesh({ selfId, active, token, send }: Options) {
     outbound,
     handle,
     setLocalStream,
+    setCapture,
     resetOutgoing,
     applyVisibility,
     viewerCount: () => mesh.current?.viewerCount ?? 0,

@@ -16,6 +16,9 @@ import {
   senderLimits,
   sendScale,
   takeFrame,
+  SEND_CEILING_FPS,
+  SEND_MAX_FPS,
+  sendVideo,
   VIDEO_PROFILES,
   withStereoOpus,
   type IceConfig,
@@ -115,6 +118,32 @@ describe('sendScale', () => {
     expect(sendScale(1280, 720)).toBe(1);
     expect(sendScale(800, 600)).toBe(1);
     expect(sendScale(0, 0)).toBe(1);
+  });
+});
+
+describe('sendVideo', () => {
+  const source = { id: 'source' };
+  const gated = { id: 'gated' };
+
+  it('sends the clock at a 60 fps ceiling while the page is visible', () => {
+    expect(sendVideo(source, gated, false)).toEqual({
+      track: gated,
+      maxFramerate: SEND_CEILING_FPS,
+      paced: true,
+    });
+  });
+
+  it('sends the raw capture at 30 fps when the page is hidden or there is no clock', () => {
+    expect(sendVideo(source, gated, true)).toEqual({
+      track: source,
+      maxFramerate: SEND_MAX_FPS,
+      paced: false,
+    });
+    expect(sendVideo(source, null, false)).toEqual({
+      track: source,
+      maxFramerate: SEND_MAX_FPS,
+      paced: false,
+    });
   });
 });
 

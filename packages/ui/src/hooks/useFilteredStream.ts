@@ -6,6 +6,8 @@ import { useVideoFilters } from './useVideoFilters';
  * Re-applies the compat WebGL filters (smoothing / screen effects) to a live
  * MediaStream so party outbound + self preview match the standalone CaptureViewer.
  * When filters are off or the GPU path fails, returns the input stream unchanged.
+ * A hidden page returns the input too: the canvas is driven by a video frame
+ * callback, which stops while the tab is in the background.
  */
 export function useFilteredStream(
   input: MediaStream | null,
@@ -17,6 +19,14 @@ export function useFilteredStream(
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [ready, setReady] = useState(false);
   const [filtered, setFiltered] = useState<MediaStream | null>(null);
+  const [pageHidden, setPageHidden] = useState(false);
+
+  useEffect(() => {
+    const sync = () => setPageHidden(document.hidden);
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => document.removeEventListener('visibilitychange', sync);
+  }, []);
 
   useEffect(() => {
     const video = document.createElement('video');
@@ -86,5 +96,6 @@ export function useFilteredStream(
   }, [need, active, input]);
 
   if (!input) return null;
+  if (pageHidden) return input;
   return need && filtered ? filtered : input;
 }

@@ -1,9 +1,11 @@
 import type { ClientMessage, Quality, SignalData } from '../../party/protocol';
 import {
   capVideoSender,
+  SEND_MAX_FPS,
   SEND_MAX_HEIGHT,
   SEND_MAX_WIDTH,
   sendScale,
+  sendVideo,
   trackPixelSize,
 } from './encoding';
 import { lockFrameRate, type FrameGate } from './frame-clock';
@@ -73,6 +75,14 @@ function measureTrack(
 type Side = 'streamer' | 'viewer';
 
 const pcId = (streamer: string, viewer: string) => `${streamer}>${viewer}`;
+
+function sameAudio(a: MediaStream | null, b: MediaStream | null) {
+  const left = a?.getAudioTracks() ?? [];
+  const right = b?.getAudioTracks() ?? [];
+  return (
+    left.length === right.length && left.every((track, i) => track === right[i])
+  );
+}
 const RETRY_MS = 1_000;
 const MAX_RETRIES = 3;
 /**
@@ -95,6 +105,8 @@ class PlainLink {
   /** 1 until the source is larger than 720p. Kept across offers for the same track. */
   private scale = 1;
   private scaledTrack: string | null = null;
+  /** 30 when this link sends the raw capture; 60 while the frame clock is pacing. */
+  private videoCap = SEND_MAX_FPS;
   /** One extra apply after the offer, so a late encoder still gets the cap. */
   private recapped = false;
   /** Viewer only: fires when no offer arrives. Cleared on close. */
@@ -141,7 +153,8 @@ class PlainLink {
   }
 
   /** First media on a streamer connection. One offer covers every track added here. */
-  attach(stream: MediaStream) {
+  attach(stream: MediaStream, maxFramerate = SEND_MAX_FPS) {
+    this.videoCap = maxFramerate;
     this.attaching = true;
     try {
       for (const track of stream.getTracks()) {
@@ -155,7 +168,8 @@ class PlainLink {
   }
 
   /** Same kinds swap in place. A new kind is added, which offers again. */
-  async setStream(stream: MediaStream) {
+  async setStream(stream: MediaStream, maxFramerate = SEND_MAX_FPS) {
+    this.videoCap = maxFramerate;
     for (const kind of ['video', 'audio'] as const) {
       const track = stream.getTracks().find((t) => t.kind === kind) ?? null;
       const sender = this.pc.getSenders().find((s) => {
@@ -171,6 +185,24 @@ class PlainLink {
       }
       if (track) this.pc.addTrack(track, stream);
     }
+    await this.applySendCap();
+  }
+
+  /**
+   * Swaps only the video sender. Used when the page is hidden or shown, so the
+   * Opus sender is left alone.
+   */
+  async replaceVideo(track: MediaStreamTrack | null, maxFramerate: number) {
+    if (this.closed || this.side !== 'streamer') return;
+    this.videoCap = maxFramerate;
+    const sender = this.pc.getSenders().find((s) => {
+      if (s.track?.kind === 'video') return true;
+      return (
+        this.pc.getTransceivers().find((t) => t.sender === s)?.receiver.track
+          .kind === 'video'
+      );
+    });
+    if (sender && sender.track !== track) await sender.replaceTrack(track);
     await this.applySendCap();
   }
 
@@ -287,7 +319,7 @@ class PlainLink {
           this.recapped = false;
         } else scale = this.scale;
       }
-      await capVideoSender(sender, scale);
+      await capVideoSender(sender, scale, this.videoCap);
     }
   }
 
@@ -315,6 +347,8 @@ export class PlainMesh {
    */
   private subscribeGen = new Map<string, number>();
   private stream: MediaStream | null = null;
+  /** Unfiltered capture. A hidden page sends this video, not a canvas or the frame clock. */
+  private capture: MediaStream | null = null;
   /** The capture track the gate is reading, so a repeat of the same stream does not rebuild it. */
   private gatedSource: MediaStreamTrack | null = null;
   private gate: FrameGate | null = null;
@@ -328,13 +362,34 @@ export class PlainMesh {
   private prevOut = new Map<string, OutboundSample>();
   private statsTimer: ReturnType<typeof setInterval> | null = null;
   private closed = false;
+  private pageHidden = false;
+  private readonly onPageVisibility = () => {
+    if (this.closed || typeof document === 'undefined') return;
+    const hidden = document.hidden;
+    if (hidden === this.pageHidden) return;
+    this.pageHidden = hidden;
+    void this.pushVideo();
+  };
 
   constructor(private opts: PlainMeshOptions) {
     if (opts.onMetrics || opts.onOutboundMetrics)
       this.statsTimer = setInterval(() => void this.tick(), STATS_INTERVAL_MS);
+    if (typeof document !== 'undefined') {
+      this.pageHidden = document.hidden;
+      document.addEventListener('visibilitychange', this.onPageVisibility);
+    }
+  }
+
+  /** The capture before filters. Hidden pages send its video. */
+  setCapture(stream: MediaStream | null) {
+    const prev = this.capture?.getVideoTracks()[0] ?? null;
+    this.capture = stream;
+    const next = stream?.getVideoTracks()[0] ?? null;
+    if (this.pageHidden && prev !== next) void this.pushVideo();
   }
 
   async setLocalStream(stream: MediaStream | null) {
+    const previous = this.stream;
     this.stream = stream;
     if (!stream) {
       this.releaseGate();
@@ -346,8 +401,14 @@ export class PlainMesh {
     this.bindSend(stream);
     const send = this.outgoing();
     if (!send) return;
+    const choice = this.pace();
+    const keepAudio = sameAudio(previous, stream);
     await Promise.all(
-      [...this.out.values()].map((link) => link.setStream(send)),
+      [...this.out.values()].map((link) =>
+        keepAudio
+          ? link.replaceVideo(choice.track, choice.maxFramerate)
+          : link.setStream(send, choice.maxFramerate),
+      ),
     );
   }
 
@@ -376,6 +437,7 @@ export class PlainMesh {
       return;
     }
     const stream = this.outgoing();
+    const cap = this.pace().maxFramerate;
     if (this.closed || !stream || this.subscribeGen.get(viewerId) !== gen)
       return;
     const link = this.open(
@@ -389,7 +451,7 @@ export class PlainMesh {
       return;
     }
     this.out.set(viewerId, link);
-    link.attach(stream);
+    link.attach(stream, cap);
   }
 
   dropViewer(viewerId: string) {
@@ -478,6 +540,8 @@ export class PlainMesh {
   close() {
     if (this.closed) return;
     this.closed = true;
+    if (typeof document !== 'undefined')
+      document.removeEventListener('visibilitychange', this.onPageVisibility);
     this.releaseGate();
     if (this.statsTimer) clearInterval(this.statsTimer);
     this.statsTimer = null;
@@ -581,9 +645,38 @@ export class PlainMesh {
     });
   }
 
-  /** What viewers receive. The preview keeps `stream`; this one is paced at 30fps. */
+  /** What viewers receive. The preview keeps `stream`. A visible page sends the 30fps clock. */
   private outgoing(): MediaStream | null {
-    return this.sendStream ?? this.stream;
+    if (!this.stream) return null;
+    const choice = this.pace();
+    if (choice.paced && this.sendStream) return this.sendStream;
+    const video = this.stream.getVideoTracks()[0] ?? null;
+    if (!choice.track || choice.track === video) return this.stream;
+    return new MediaStream(
+      [choice.track, ...this.stream.getAudioTracks()].filter(
+        (track): track is MediaStreamTrack => Boolean(track),
+      ),
+    );
+  }
+
+  private pace() {
+    const gated = this.gate?.track ?? null;
+    const own = this.stream?.getVideoTracks()[0] ?? null;
+    const source = this.pageHidden
+      ? (this.capture?.getVideoTracks()[0] ?? own)
+      : own;
+    return sendVideo(source, gated, this.pageHidden);
+  }
+
+  /** Points every viewer at the capture or the clock. Video only, so Opus stays up. */
+  private async pushVideo() {
+    if (this.closed || !this.stream) return;
+    const choice = this.pace();
+    await Promise.all(
+      [...this.out.values()].map((link) =>
+        link.replaceVideo(choice.track, choice.maxFramerate),
+      ),
+    );
   }
 
   private bindSend(stream: MediaStream) {

@@ -452,11 +452,11 @@ export function useParty({
     self && !self.streamBlocked && (selfPeer?.canStream ?? self.canStream),
   );
 
-  const localStream = useFilteredStream(
-    stream.source?.stream ?? null,
-    smoothing,
-    effect,
-  );
+  const capture = stream.source?.stream ?? null;
+  const localStream = useFilteredStream(capture, smoothing, effect);
+  useEffect(() => {
+    if (meshActive) mesh.setCapture(capture);
+  }, [meshActive, capture, mesh.setCapture]);
   useEffect(() => {
     if (meshActive) void mesh.setLocalStream(localStream);
   }, [meshActive, localStream, mesh.setLocalStream]);
@@ -468,8 +468,7 @@ export function useParty({
         const a = accessRef.current;
         const closed = !a || !isLive(a);
         if (closed) {
-          const mayOpen =
-            a?.state === 'offline' && (a.isOwner || a.canOpen);
+          const mayOpen = a?.state === 'offline' && (a.isOwner || a.canOpen);
           if (!mayOpen) {
             source.stop();
             return;
@@ -554,8 +553,7 @@ export function useParty({
     setGridSlots((prev) => syncGridSlots(prev, streamers, ownerId));
   }, [streamers, ownerId]);
   const slots = useMemo(
-    () =>
-      stageSlots(currentLayout, streamers, focus, ownerId, gridSlots),
+    () => stageSlots(currentLayout, streamers, focus, ownerId, gridSlots),
     [currentLayout, streamers, focus, ownerId, gridSlots],
   );
   const hideFromGrid = useCallback((id: string) => {
@@ -637,11 +635,7 @@ export function useParty({
     kick: (id: string) => signal.send({ t: 'kick', to: id }),
     ban: (id: string, hours?: number) =>
       act(async () => {
-        const r = await partyApi.ban(
-          nickname,
-          id,
-          hours ? { hours } : {},
-        );
+        const r = await partyApi.ban(nickname, id, hours ? { hours } : {});
         onBansChangeRef.current?.(r.bans);
       }, tRef.current.banned),
     deleteMessage: (id: string) => signal.send({ t: 'chat_delete', id }),
@@ -706,7 +700,7 @@ export function useParty({
     dropIntoGrid,
     slots,
     source: stream.source,
-    /** Filtered when effects/smoothing are on; otherwise the raw capture. */
+    /** Capture, or the filtered picture while the page is visible. Hidden pages get the capture: the canvas frame callback stops in the background. */
     localStream,
     remoteStreams: mesh.streams,
     links: mesh.links,

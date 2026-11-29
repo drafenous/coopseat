@@ -28,6 +28,11 @@ export const BROWSER_MAX_FPS = 30;
 export const SEND_MAX_WIDTH = 1280;
 export const SEND_MAX_HEIGHT = 720;
 export const SEND_MAX_FPS = 30;
+/**
+ * Encoder ceiling while the frame clock is already emitting 30 fps.
+ * A maxFramerate equal to that clock makes libwebrtc drop frames toward 20.
+ */
+export const SEND_CEILING_FPS = 60;
 /** Upper end of a 720p30 game picture. A quiet scene uses less. */
 export const SEND_MAX_KBPS = 2_500;
 export const MIN_VIDEO_KBPS = 300;
@@ -52,8 +57,30 @@ export function trackPixelSize(
   return null;
 }
 
+/**
+ * Which video leaves, and the encoder ceiling for it.
+ * A live clock paces at 30, so the ceiling stays at 60.
+ * With the page hidden, or with no clock, the raw capture is sent and 30 is the only cap.
+ */
+export function sendVideo<T>(
+  source: T | null,
+  gated: T | null,
+  hidden: boolean,
+): { track: T | null; maxFramerate: number; paced: boolean } {
+  const paced = gated != null && !hidden;
+  return {
+    track: paced ? gated : source,
+    maxFramerate: paced ? SEND_CEILING_FPS : SEND_MAX_FPS,
+    paced,
+  };
+}
+
 /** Encoder cap for one video sender. Does nothing to the track the preview is showing. */
-export async function capVideoSender(sender: RTCRtpSender, scale: number) {
+export async function capVideoSender(
+  sender: RTCRtpSender,
+  scale: number,
+  maxFramerate = SEND_MAX_FPS,
+) {
   const params = sender.getParameters() as RTCRtpSendParameters & {
     degradationPreference?: string;
   };
@@ -64,7 +91,7 @@ export async function capVideoSender(sender: RTCRtpSender, scale: number) {
     ...e,
     active: true,
     maxBitrate: SEND_MAX_KBPS * 1000,
-    maxFramerate: SEND_MAX_FPS,
+    maxFramerate,
     scaleResolutionDownBy: scale,
   }));
   params.degradationPreference = 'maintain-framerate';
