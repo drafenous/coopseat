@@ -11,7 +11,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@coopseat/ui": "0.3.4",
+    "@coopseat/ui": "0.3.5",
     "jose": "6.2.12"
   },
   "devDependencies": {

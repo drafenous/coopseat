@@ -4,6 +4,13 @@ All notable changes to `@coopseat/ui` are documented here. The format is based o
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-11-28
+
+### Fixed
+
+- Party video keeps moving when you switch away from the browser tab, instead of freezing for everyone else in the room.
+- The stream holds 30 frames per second instead of settling near 20.
+
 ## [0.3.4] - 2026-11-25
 
 ### Added

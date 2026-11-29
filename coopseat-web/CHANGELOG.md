@@ -4,6 +4,13 @@ All notable changes to the CoopSeat website and BFF are documented here. The for
 
 ## [Unreleased]
 
+## [0.4.5] - 2026-11-28
+
+### Fixed
+
+- Joining a party stays within the database connection limit.
+- Party video in the browser keeps moving when the sender switches tabs, and holds 30 frames per second.
+
 ## [0.4.4] - 2026-11-25
 
 ### Added

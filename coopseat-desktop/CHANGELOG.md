@@ -4,6 +4,13 @@ All notable changes to the CoopSeat desktop app are documented here. The format 
 
 ## [Unreleased]
 
+## [0.4.6] - 2026-11-28
+
+### Fixed
+
+- Party video keeps moving when the CoopSeat window is covered or the app is in the background.
+- The picture holds 30 frames per second instead of settling near 20.
+
 ## [0.4.5] - 2026-11-25
 
 ### Added
