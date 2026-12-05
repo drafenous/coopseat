@@ -115,7 +115,7 @@ function Directory({
 
   useEffect(() => {
     let cancel = false;
-    accountSend<{ saves: RoomSave[] }>('/api/party/saves')
+    accountSend<{ saves: RoomSave[] }>('/api/party/saves?detail=1')
       .then((data) => {
         if (cancel) return;
         setFavorites(

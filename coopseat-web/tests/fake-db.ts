@@ -34,29 +34,71 @@ const fields = new Proxy(
 const uniqueViolation = () =>
   Object.assign(new Error('duplicate key'), { code: '23505' });
 
+type IncludeNode = { name: string; child?: IncludeNode };
+
+type IncludeBuilder = {
+  include: (
+    name: string,
+    branch?: (builder: IncludeBuilder) => unknown,
+  ) => IncludeNode;
+};
+
 function table(
   rows: Row[],
   defaults: () => Row,
   validate: (rows: Row[]) => boolean = () => true,
+  lookup: (name: string, row: Row) => Row | null = () => null,
 ) {
-  const query = (preds: Predicate[]) => {
+  const capture = (
+    name: string,
+    branch?: (builder: IncludeBuilder) => unknown,
+  ): IncludeNode => {
+    const node: IncludeNode = { name };
+    if (branch) {
+      let child: IncludeNode | undefined;
+      const builder: IncludeBuilder = {
+        include(childName, childBranch) {
+          child = capture(childName, childBranch);
+          return child;
+        },
+      };
+      branch(builder);
+      if (child) node.child = child;
+    }
+    return node;
+  };
+  const apply = (row: Row, includes: IncludeNode[]): Row => {
+    if (includes.length === 0) return row;
+    const copy = { ...row };
+    for (const inc of includes) {
+      const match = lookup(inc.name, row);
+      copy[inc.name] = match ? apply(match, inc.child ? [inc.child] : []) : null;
+    }
+    return copy;
+  };
+  const query = (preds: Predicate[], includes: IncludeNode[] = []) => {
     const match = () => rows.filter((r) => preds.every((p) => p(r)));
+    const materialize = () =>
+      includes.length === 0 ? match() : match().map((row) => apply(row, includes));
     return {
       where(cond: Row | ((h: typeof fields) => Predicate)) {
         const pred: Predicate =
           typeof cond === 'function'
             ? cond(fields)
             : (r) => Object.entries(cond).every(([k, v]) => r[k] === v);
-        return query([...preds, pred]);
+        return query([...preds, pred], includes);
+      },
+      include(name: string, branch?: (builder: IncludeBuilder) => unknown) {
+        return query(preds, [...includes, capture(name, branch)]);
       },
       select() {
-        return query(preds);
+        return query(preds, includes);
       },
       async first() {
-        return match()[0] ?? null;
+        return materialize()[0] ?? null;
       },
       async all() {
-        return match();
+        return materialize();
       },
       async updateAll(data: Row) {
         const hit = match();
@@ -142,6 +184,15 @@ export function createFakeDb() {
     PartyModerationEvent: [] as Row[],
     PlatformSanction: [] as Row[],
     SecurityCode: [] as Row[],
+  };
+  const lookup = (name: string, row: Row): Row | null => {
+    if (name === 'room') {
+      return data.PartyRoom.find((room) => room.ownerId === row.roomId) ?? null;
+    }
+    if (name === 'owner') {
+      return data.Profile.find((profile) => profile.id === row.ownerId) ?? null;
+    }
+    return null;
   };
   const orm = {
     public: {
@@ -286,6 +337,7 @@ export function createFakeDb() {
             updatedAt: now(),
           }),
           roomProfileUnique,
+          lookup,
         );
       },
       get PushSubscription() {

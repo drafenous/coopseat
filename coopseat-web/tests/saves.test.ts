@@ -61,6 +61,34 @@ describe('room saves', () => {
     expect(await tables().PartyRoomSave.all()).toEqual([]);
   });
 
+  it('counts occupants only when detail is asked', async () => {
+    await room(false);
+    await upsertSave('viewer', 'Host', { notify: true });
+    const light = await listSaves('viewer');
+    expect(light[0]?.room).toMatchObject({
+      nickname: 'Host',
+      open: true,
+      people: 0,
+      listed: false,
+    });
+    expect(light[0]?.openedAt).toEqual(expect.any(String));
+
+    const session = (
+      await tables().PartySession.where({ roomId: 'host-1' }).all()
+    )[0];
+    await tables().PartySessionParticipant.create({
+      sessionId: session?.id,
+      profileId: 'host-1',
+    });
+    await tables().PartySessionParticipant.create({
+      sessionId: session?.id,
+      profileId: 'viewer',
+      leftAt: new Date().toISOString(),
+    });
+    const detailed = await listSaves('viewer', { detail: true });
+    expect(detailed[0]?.room.people).toBe(1);
+  });
+
   it('rejects a nickname with no room', async () => {
     await tables().Profile.create({
       id: 'new-1',

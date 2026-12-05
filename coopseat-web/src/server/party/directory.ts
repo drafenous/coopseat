@@ -21,11 +21,11 @@ type RoomShape = {
   maxParticipants: number | null;
 };
 
-function isLive(startedAt: string, policy: PartyPolicy): boolean {
+export function isLive(startedAt: string, policy: PartyPolicy): boolean {
   return sessionEndsAt(startedAt, policy) * 1000 > Date.now();
 }
 
-function toCard(
+export function toCard(
   nickname: string,
   avatarUrl: string | null,
   room: RoomShape | null,
@@ -63,7 +63,7 @@ function unlistedCard(nickname: string, policy: PartyPolicy): RoomListing {
   };
 }
 
-async function presentCounts(sessionIds: string[]): Promise<Map<string, number>> {
+export async function presentCounts(sessionIds: string[]): Promise<Map<string, number>> {
   const counts = new Map<string, number>();
   if (sessionIds.length === 0) return counts;
   const db = await adminDb();

@@ -3,7 +3,8 @@ import type { RoomListing } from '@coopseat/ui/party-protocol';
 import { ApiError } from '../http';
 import { isUniqueViolation } from '../profiles';
 import { findOwner, getRoom } from './access';
-import { liveRooms } from './directory';
+import { isLive, liveRooms, presentCounts, toCard } from './directory';
+import { getPartyPolicy } from './policy';
 
 export type RoomSave = {
   favorite: boolean;
@@ -13,24 +14,54 @@ export type RoomSave = {
   room: RoomListing;
 };
 
-/** Favorites and live alerts for one member. Unlisted rooms keep their real open state. */
-export async function listSaves(profileId: string): Promise<RoomSave[]> {
+/**
+ * Favorites and live alerts for one member. Unlisted rooms keep their real open state.
+ * Occupancy is counted only when `detail` is set; the poll does not need it.
+ */
+export async function listSaves(
+  profileId: string,
+  opts: { detail?: boolean } = {},
+): Promise<RoomSave[]> {
   const db = await adminDb();
-  const saves = await db.orm.public.PartyRoomSave.where({ profileId }).all();
+  const saves = await db.orm.public.PartyRoomSave.where({ profileId })
+    .include('room', (room) => room.include('owner'))
+    .all();
   if (saves.length === 0) return [];
-  const rooms = await db.orm.public.PartyRoom.where((room) =>
-    room.ownerId.in(saves.map((save) => save.roomId)),
-  ).all();
-  const live = await liveRooms(rooms);
+  const roomIds = saves.map((save) => save.roomId);
+  const [sessions, policy] = await Promise.all([
+    db.orm.public.PartySession.where((session) => session.roomId.in(roomIds))
+      .where((session) => session.endedAt.isNull())
+      .all(),
+    getPartyPolicy(),
+  ]);
+  const liveSessions = sessions.filter((session) =>
+    isLive(session.startedAt, policy),
+  );
+  const byRoom = new Map(liveSessions.map((session) => [session.roomId, session]));
+  const counts = opts.detail
+    ? await presentCounts(liveSessions.map((session) => session.id))
+    : new Map<string, number>();
   return saves.flatMap((save) => {
-    const described = live.get(save.roomId);
-    if (!described) return [];
+    const room = save.room;
+    if (!room) return [];
+    const owner = room.owner;
+    if (!owner?.nickname) return [];
+    const session = byRoom.get(save.roomId);
+    const open = Boolean(session);
     return [
       {
         favorite: save.favorite,
         notify: save.notify,
-        openedAt: described.openedAt,
-        room: described.card,
+        openedAt: open && session ? session.startedAt : null,
+        room: toCard(
+          owner.nickname,
+          owner.avatarUrl,
+          room,
+          open,
+          session && opts.detail ? (counts.get(session.id) ?? 0) : 0,
+          policy,
+          room.listed,
+        ),
       },
     ];
   });

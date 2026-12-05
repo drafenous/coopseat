@@ -139,7 +139,10 @@ export function RoomAlerts({ enabled, here, onOpen, top = 80 }: Props) {
           }
         })
         .catch((error) => {
-          if (error instanceof ApiError && error.status === 401) {
+          if (
+            error instanceof ApiError &&
+            (error.status === 401 || error.status === 403)
+          ) {
             cancel = true;
             window.clearInterval(timer);
           }

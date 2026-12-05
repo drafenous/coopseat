@@ -22,8 +22,11 @@ export const DEFAULT_PARTY_POLICY: PartyPolicy = {
   chatEnabled: true,
 };
 
-/** Read on every call (no cache) so operators' SQL changes apply immediately. */
-export async function getPartyPolicy(): Promise<PartyPolicy> {
+const POLICY_TTL_MS = 15_000;
+
+let cachedPolicy: { at: number; value: PartyPolicy } | undefined;
+
+async function readPartyPolicy(): Promise<PartyPolicy> {
   const db = await adminDb();
   const row = await db.orm.public.PartyPolicy.where({ id: 'global' }).first();
   if (!row) return DEFAULT_PARTY_POLICY;
@@ -35,6 +38,24 @@ export async function getPartyPolicy(): Promise<PartyPolicy> {
     ownerGraceSeconds: row.ownerGraceSeconds,
     chatEnabled: row.chatEnabled,
   };
+}
+
+/**
+ * Cached for 15s in production so a poll does not re-read the singleton.
+ * Dev and tests read through, so a row written in the same process applies at once.
+ */
+export async function getPartyPolicy(): Promise<PartyPolicy> {
+  const now = Date.now();
+  if (
+    process.env.NODE_ENV === 'production' &&
+    cachedPolicy &&
+    now - cachedPolicy.at < POLICY_TTL_MS
+  ) {
+    return cachedPolicy.value;
+  }
+  const value = await readPartyPolicy();
+  if (process.env.NODE_ENV === 'production') cachedPolicy = { at: now, value };
+  return value;
 }
 
 export function roomCapacity(
