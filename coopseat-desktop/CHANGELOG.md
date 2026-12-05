@@ -4,6 +4,16 @@ All notable changes to the CoopSeat desktop app are documented here. The format 
 
 ## [Unreleased]
 
+## [0.4.7] - 2026-12-05
+
+### Added
+
+- Closing the window leaves CoopSeat in the notification area, so a room you are watching can still alert you. Quit from the tray menu to exit.
+
+### Changed
+
+- Favorites, room-open alerts, sharing, and the directory filters ship with the shared player.
+
 ## [0.4.6] - 2026-11-28
 
 ### Fixed

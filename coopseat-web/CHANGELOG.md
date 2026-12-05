@@ -4,6 +4,14 @@ All notable changes to the CoopSeat website and BFF are documented here. The for
 
 ## [Unreleased]
 
+## [0.4.6] - 2026-12-05
+
+### Added
+
+- Signed-in people can favorite a room and ask to be notified when it opens. The browser can show that alert while the tab is closed, as long as the browser itself is still running.
+- The directory can be limited to rooms you moderate or rooms you can enter directly.
+- The room owner can add or remove a moderator and direct access.
+
 ## [0.4.5] - 2026-11-28
 
 ### Fixed

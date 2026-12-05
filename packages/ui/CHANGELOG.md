@@ -4,6 +4,16 @@ All notable changes to `@coopseat/ui` are documented here. The format is based o
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-05
+
+### Added
+
+- Favorite a room so it stays pinned above the public list.
+- A bell tells you when a watched room opens, on the page and as a system notification.
+- Share a room from beside its link.
+- Filter the directory to rooms you moderate or rooms you can enter directly.
+- The room owner can add or remove a moderator, and grant or remove direct access, from the people menu.
+
 ## [0.3.5] - 2026-11-28
 
 ### Fixed
