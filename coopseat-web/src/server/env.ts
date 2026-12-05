@@ -97,6 +97,24 @@ export const env = {
   get emailFrom() {
     return process.env['EMAIL_FROM'] || 'CoopSeat <no-reply@coopseat.com>';
   },
+  /** Web Push (VAPID). Empty disables push; the in-app poll keeps working. */
+  get vapidPublicKey() {
+    return process.env['VAPID_PUBLIC_KEY'] ?? '';
+  },
+  get vapidPrivateKey() {
+    return process.env['VAPID_PRIVATE_KEY'] ?? '';
+  },
+  get vapidSubject() {
+    return process.env['VAPID_SUBJECT'] || 'mailto:no-reply@coopseat.com';
+  },
+  /** WNS Package SID (`ms-app://S-1-15-2-...`). Empty disables Windows push. */
+  get wnsPackageSid() {
+    return process.env['WNS_PACKAGE_SID'] ?? '';
+  },
+  /** WNS client secret value. The Azure secret id is not this. */
+  get wnsClientSecret() {
+    return process.env['WNS_CLIENT_SECRET'] ?? '';
+  },
   get gaId() {
     return process.env['NEXT_PUBLIC_GA_ID'] ?? '';
   },

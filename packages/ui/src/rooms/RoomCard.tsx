@@ -14,6 +14,8 @@ type Props = {
   downloadHref?: string;
   /** Directory rows sit in a list. Search keeps the standalone card. */
   layout?: 'card' | 'row';
+  /** Show open or closed even when the room is not in the public list. */
+  showLive?: boolean;
 };
 
 export function RoomCard({
@@ -22,6 +24,7 @@ export function RoomCard({
   onEnter,
   downloadHref,
   layout = 'card',
+  showLive = false,
 }: Props) {
   const t = useT().directory;
   const enterClass = buttonClass({ inline: true, compact: true, className: 'w-auto' });
@@ -109,7 +112,10 @@ export function RoomCard({
             {facts}
           </>
         ) : (
-          <p className="text-sm text-muted">{t.unlisted}</p>
+          <>
+            {showLive && status}
+            <p className="text-sm text-muted">{t.unlisted}</p>
+          </>
         )}
         <div className="ml-auto">{actions}</div>
       </article>
@@ -122,7 +128,14 @@ export function RoomCard({
         {name}
         {room.listed && status}
       </div>
-      {room.listed ? facts : <p className="text-sm text-muted">{t.unlisted}</p>}
+      {room.listed ? (
+        facts
+      ) : (
+        <>
+          {showLive && status}
+          <p className="text-sm text-muted">{t.unlisted}</p>
+        </>
+      )}
       {actions}
     </article>
   );

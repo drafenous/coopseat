@@ -241,4 +241,41 @@ describe('room directory', () => {
     });
     await expect(lookupRoom('no')).rejects.toBeInstanceOf(ApiError);
   });
+
+  it('limits the list to rooms the viewer moderates or can enter directly', async () => {
+    await hostRoom();
+    await profile('viewer', 'Viewer');
+    await profile('secret-1', 'Secret');
+    await tables().PartyRoom.create({
+      ownerId: 'secret-1',
+      listed: false,
+      requireApproval: true,
+      whitelistEnabled: true,
+    });
+    await tables().PartyRoomModerator.create({
+      roomId: 'secret-1',
+      profileId: 'viewer',
+    });
+    await tables().PartyRoomWhitelist.create({
+      roomId: 'host-1',
+      profileId: 'viewer',
+    });
+
+    const names = async (relation: Array<'moderator' | 'access'>) =>
+      (
+        await listRooms('all', 1, { viewerId: 'viewer', relation })
+      ).rooms.map((room) => room.nickname);
+
+    expect(await names(['moderator'])).toEqual(['Secret']);
+    const secret = await listRooms('all', 1, {
+      viewerId: 'viewer',
+      relation: ['moderator'],
+    });
+    expect(secret.rooms[0]).toMatchObject({ listed: false, open: false });
+    expect(await names(['access'])).toEqual(['Host']);
+    expect(await names(['moderator', 'access'])).toEqual(['Host', 'Secret']);
+    expect((await listRooms('all')).rooms.map((room) => room.nickname)).toEqual([
+      'Host',
+    ]);
+  });
 });

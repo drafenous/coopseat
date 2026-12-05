@@ -275,6 +275,45 @@ namespace public {
     @@rls
   }
 
+  /// A member's favorite and live-alert flags for someone else's room. The row exists only while one flag is on.
+  model PartyRoomSave {
+    profileId AuthUserId
+    profile   Profile                   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+    roomId    AuthUserId
+    room      PartyRoom                 @relation(fields: [roomId], references: [ownerId], onDelete: Cascade)
+    favorite  Boolean                   @default(false)
+    notify    Boolean                   @default(false)
+    createdAt TimestamptzString         @default(now())
+    updatedAt temporal.updatedAtString()
+
+    @@id([profileId, roomId])
+    @@index([profileId])
+    @@index([roomId])
+    @@check(expression: "favorite OR notify", name: "party_room_saves_useful")
+    @@map("party_room_saves")
+    @@rls
+  }
+
+  /// Browser push endpoint for one signed-in device. The bell on a room decides whether a send happens.
+  model PushSubscription {
+    id        Uuid              @id @default(uuid())
+    profileId AuthUserId
+    profile   Profile           @relation(fields: [profileId], references: [id], onDelete: Cascade)
+    endpoint  String            @unique
+    p256dh    String
+    auth      String
+    locale    String
+    createdAt TimestamptzString @default(now())
+    updatedAt temporal.updatedAtString()
+
+    @@index([profileId])
+    @@check(expression: "locale IN ('en', 'pt-BR')", name: "push_subscriptions_locale")
+    @@check(expression: "length(endpoint) BETWEEN 8 AND 2000 AND endpoint LIKE 'https://%'", name: "push_subscriptions_endpoint")
+    @@check(expression: "length(p256dh) BETWEEN 1 AND 200 AND length(auth) BETWEEN 1 AND 200", name: "push_subscriptions_keys")
+    @@map("push_subscriptions")
+    @@rls
+  }
+
   model PartySession {
     id        Uuid               @id @default(uuid())
     roomId    AuthUserId

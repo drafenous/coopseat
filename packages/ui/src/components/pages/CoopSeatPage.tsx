@@ -14,7 +14,7 @@ import { useToasts } from '../../hooks/useToasts';
 import { useUpdateNotice } from '../../hooks/useUpdateNotice';
 import { openDonation } from '../../lib/donate';
 import { errorText } from '../../lib/errors';
-import type { BanEntry } from '../../lib/party/api';
+import type { BanEntry, RoomView } from '../../lib/party/api';
 import { effectIndex, smoothingLevel } from '../../lib/settings';
 import { cardSource } from '../../lib/stream-source';
 import {
@@ -23,7 +23,10 @@ import {
   useTelemetryConsent,
 } from '../../lib/telemetry';
 import { bridge, platform } from '../../platform';
+import { announceOpenRoom, RoomAlerts } from '../../rooms/RoomAlerts';
+import { ensureRoomPush } from '../../rooms/push';
 import { RoomDirectory } from '../../rooms/RoomDirectory';
+import { useRoomSave } from '../../rooms/useRoomSave';
 import { downloadPath, partyPath } from '../../rooms/paths';
 import { openDesktopRoom } from '../../rooms/open-desktop';
 import { I18nProvider, useLocale, useT, type UiLocale } from '../../i18n';
@@ -133,6 +136,7 @@ function CoopSeat({ initialParty }: { initialParty: string | null }) {
   const auth = useAuth({ setError, setNotice, onPartyLink: setPartyNick });
   const signedIn = auth.status === 'signedIn';
   const setBansRef = useRef<(bans: BanEntry[]) => void>(() => {});
+  const setRoomRef = useRef<(room: RoomView) => void>(() => {});
   const party = useParty({
     nickname: partyNick ?? '',
     enabled: Boolean(partyNick) && signedIn,
@@ -141,6 +145,7 @@ function CoopSeat({ initialParty }: { initialParty: string | null }) {
     smoothing: smoothingLevel(s.smoothing),
     effect: effectIndex(s.effect),
     onBansChange: (bans) => setBansRef.current(bans),
+    onRoomChange: (room) => setRoomRef.current(room),
   });
   const ownerSettings = useOwnerRoomSettings(
     partyNick,
@@ -148,6 +153,11 @@ function CoopSeat({ initialParty }: { initialParty: string | null }) {
     setError,
   );
   setBansRef.current = ownerSettings.setBans;
+  setRoomRef.current = ownerSettings.setRoom;
+  const roomSave = useRoomSave(
+    partyNick ? (party.access?.room.owner ?? partyNick) : null,
+    signedIn,
+  );
   const [roomCollapsed, setRoomCollapsed] = useState(
     () => localStorage.getItem(PARTY_PANEL_KEY) === '1',
   );
@@ -275,6 +285,45 @@ function CoopSeat({ initialParty }: { initialParty: string | null }) {
     setNicknameSkipped(true);
   }, []);
   const login = () => (auth.web ? auth.openSignIn() : setAuthOpen(true));
+  const toggleFavorite = () => {
+    if (!signedIn) {
+      login();
+      return;
+    }
+    void roomSave
+      .update({ favorite: !roomSave.favorite })
+      .catch((e) => setError(errorText(e)));
+  };
+  const toggleNotify = () => {
+    if (!signedIn) {
+      login();
+      return;
+    }
+    const next = !roomSave.notify;
+    const nick = party.access?.room.owner ?? partyNick;
+    void (async () => {
+      if (next && typeof Notification !== 'undefined') {
+        const permission = await Notification.requestPermission();
+        if (permission !== 'granted') setNotice(t.party.notifyDenied);
+      }
+      if (next && party.phase === 'live' && nick) {
+        announceOpenRoom({
+          nickname: nick,
+          notify: true,
+          open: true,
+          openedAt: null,
+        });
+      }
+      if (
+        next &&
+        !bridge() &&
+        typeof Notification !== 'undefined' &&
+        Notification.permission === 'granted'
+      )
+        void ensureRoomPush();
+      await roomSave.update({ notify: next });
+    })().catch((e) => setError(errorText(e)));
+  };
   const signUp = () =>
     void auth.openSignUp().catch((e) => setError(errorText(e)));
   const myAccount = () =>
@@ -550,6 +599,7 @@ function CoopSeat({ initialParty }: { initialParty: string | null }) {
         roomsOpen ? (
           <RoomDirectory
             onOpenRoom={openRoom}
+            onSignIn={login}
             downloadHref={
               platform().kind === 'web' ? downloadPath(locale) : undefined
             }
@@ -559,6 +609,10 @@ function CoopSeat({ initialParty }: { initialParty: string | null }) {
           <StreamStage
             party={party}
             onLeave={leaveParty}
+            favorite={roomSave.favorite}
+            notify={roomSave.notify}
+            onToggleFavorite={toggleFavorite}
+            onToggleNotify={toggleNotify}
             transport={transport}
             volume={s.volume}
             showMetrics={showStats}
@@ -671,6 +725,13 @@ function CoopSeat({ initialParty }: { initialParty: string | null }) {
         ) : undefined
       }
       toasts={
+        <>
+        <RoomAlerts
+          enabled={signedIn}
+          here={partyMode ? (party.access?.room.owner ?? partyNick) : null}
+          top={80}
+          onOpen={openRoom}
+        />
         <ToastStack
           countdown={cinema.countdown}
           onEnterCinema={cinema.enterCinema}
@@ -681,6 +742,7 @@ function CoopSeat({ initialParty }: { initialParty: string | null }) {
           notice={notice}
           onCloseNotice={() => setNotice('')}
         />
+        </>
       }
       metrics={
         !roomsOpen &&

@@ -5,7 +5,7 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { LogOut, Tv } from 'lucide-react';
+import { Bell, Bookmark, LogOut, Tv } from 'lucide-react';
 import type { Party } from '../../hooks/useParty';
 import { useT } from '../../i18n';
 import { cx } from '../../lib/cx';
@@ -21,6 +21,10 @@ import {
 type Props = {
   party: Party;
   onLeave?(): void;
+  favorite?: boolean;
+  notify?: boolean;
+  onToggleFavorite?(): void;
+  onToggleNotify?(): void;
   gate?: ReactNode;
   /** Bottom controls (the same TransportBar as /play). */
   transport?: ReactNode;
@@ -47,6 +51,10 @@ const MIME = 'application/x-coopseat-stream';
 export function StreamStage({
   party: p,
   onLeave,
+  favorite = false,
+  notify = false,
+  onToggleFavorite,
+  onToggleNotify,
   gate,
   transport,
   volume,
@@ -237,6 +245,26 @@ export function StreamStage({
               requested={p.requested}
               onRequest={p.requestStream}
             />
+          )}
+          {onToggleFavorite && (
+            <IconButton
+              label={favorite ? t.unfavorite : t.favorite}
+              selected={favorite}
+              aria-pressed={favorite}
+              onClick={onToggleFavorite}
+            >
+              <Bookmark size={18} />
+            </IconButton>
+          )}
+          {onToggleNotify && (
+            <IconButton
+              label={notify ? t.notifyOff : t.notifyOn}
+              selected={notify}
+              aria-pressed={notify}
+              onClick={onToggleNotify}
+            >
+              <Bell size={18} />
+            </IconButton>
           )}
           {onLeave && (
             <IconButton label={t.leave} onClick={onLeave}>

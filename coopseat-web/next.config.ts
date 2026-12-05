@@ -31,6 +31,11 @@ const analyticsHosts = [
   'https://*.clarity.ms',
   'https://c.bing.com',
 ];
+const pushHosts = [
+  'https://fcm.googleapis.com',
+  'https://updates.push.services.mozilla.com',
+  'https://*.push.services.mozilla.com',
+];
 
 /**
  * Party rooms render chat from other users, so they get a CSP on top of React's escaping. ICE traffic
@@ -43,7 +48,8 @@ const partyCsp = [
   "img-src 'self' data: blob: https:",
   "media-src 'self' blob:",
   "font-src 'self' data:",
-  `connect-src 'self' ${[...signalOrigin, ...analyticsHosts, ...(isDev ? ['ws:'] : [])].join(' ')}`,
+  `connect-src 'self' ${[...signalOrigin, ...analyticsHosts, ...pushHosts, ...(isDev ? ['ws:'] : [])].join(' ')}`,
+  "worker-src 'self'",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -75,11 +81,13 @@ const nextConfig: NextConfig = {
   transpilePackages: ['@coopseat/ui'],
   serverExternalPackages: [
     'pg',
+    'web-push',
     '@prisma/orm-postgres',
     '@prisma/orm-extension-supabase',
   ],
   async headers() {
     return [
+      { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
       { source: '/:path*', headers: securityHeaders },
       { source: '/party/:path*', headers: partyHeaders },
     ];

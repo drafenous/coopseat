@@ -1,0 +1,203 @@
+[
+  {
+    "id": "table.push_subscriptions",
+    "label": "Create table \"push_subscriptions\"",
+    "summary": "Creates table \"push_subscriptions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "push_subscriptions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"push_subscriptions\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"push_subscriptions\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"push_subscriptions\"",
+        "sql": "CREATE TABLE \"public\".\"push_subscriptions\" (\n  \"auth\" text NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"endpoint\" text NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"locale\" text NOT NULL,\n  \"p256dh\" text NOT NULL,\n  \"profileId\" \"uuid\" NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"push_subscriptions_endpoint_847c8f4a\" CHECK (length(endpoint) BETWEEN 8 AND 2000 AND endpoint LIKE 'https://%'),\n  CONSTRAINT \"push_subscriptions_keys_20c08523\" CHECK (length(p256dh) BETWEEN 1 AND 200 AND length(auth) BETWEEN 1 AND 200),\n  CONSTRAINT \"push_subscriptions_locale_ec21fe9e\" CHECK (locale IN ('en', 'pt-BR'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"push_subscriptions\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"push_subscriptions\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.push_subscriptions.push_subscriptions_endpoint_key",
+    "label": "Add unique constraint on \"push_subscriptions\" (endpoint)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "push_subscriptions_endpoint_key",
+        "table": "push_subscriptions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"push_subscriptions_endpoint_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "push_subscriptions_endpoint_key",
+          "public",
+          "\"public\".\"push_subscriptions\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"push_subscriptions_endpoint_key\"",
+        "sql": "ALTER TABLE \"public\".\"push_subscriptions\" ADD CONSTRAINT \"push_subscriptions_endpoint_key\" UNIQUE (\"endpoint\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"push_subscriptions_endpoint_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "push_subscriptions_endpoint_key",
+          "public",
+          "\"public\".\"push_subscriptions\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.push_subscriptions.push_subscriptions_profileId_idx_d9cdfcaf",
+    "label": "Create index \"push_subscriptions_profileId_idx_d9cdfcaf\" on \"push_subscriptions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "push_subscriptions_profileId_idx_d9cdfcaf",
+        "table": "push_subscriptions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"push_subscriptions_profileId_idx_d9cdfcaf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"push_subscriptions_profileId_idx_d9cdfcaf\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"push_subscriptions_profileId_idx_d9cdfcaf\"",
+        "sql": "CREATE INDEX \"push_subscriptions_profileId_idx_d9cdfcaf\" ON \"public\".\"push_subscriptions\" (\"profileId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"push_subscriptions_profileId_idx_d9cdfcaf\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"push_subscriptions_profileId_idx_d9cdfcaf\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.push_subscriptions.push_subscriptions_profileId_fkey",
+    "label": "Add foreign key \"push_subscriptions_profileId_fkey\" on \"push_subscriptions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "push_subscriptions_profileId_fkey",
+        "table": "push_subscriptions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"push_subscriptions_profileId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "push_subscriptions_profileId_fkey",
+          "public",
+          "\"public\".\"push_subscriptions\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"push_subscriptions_profileId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"push_subscriptions\"\nADD CONSTRAINT \"push_subscriptions_profileId_fkey\"\nFOREIGN KEY (\"profileId\")\nREFERENCES \"public\".\"profiles\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"push_subscriptions_profileId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "push_subscriptions_profileId_fkey",
+          "public",
+          "\"public\".\"push_subscriptions\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.push_subscriptions",
+    "label": "Enable row-level security on \"push_subscriptions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "push_subscriptions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"push_subscriptions\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "push_subscriptions"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"push_subscriptions\"",
+        "sql": "ALTER TABLE \"public\".\"push_subscriptions\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"push_subscriptions\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "push_subscriptions"
+        ]
+      }
+    ]
+  }
+]

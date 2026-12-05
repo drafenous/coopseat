@@ -1,0 +1,242 @@
+[
+  {
+    "id": "table.party_room_saves",
+    "label": "Create table \"party_room_saves\"",
+    "summary": "Creates table \"party_room_saves\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "party_room_saves"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"party_room_saves\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"party_room_saves\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"party_room_saves\"",
+        "sql": "CREATE TABLE \"public\".\"party_room_saves\" (\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"favorite\" bool DEFAULT false NOT NULL,\n  \"notify\" bool DEFAULT false NOT NULL,\n  \"profileId\" \"uuid\" NOT NULL,\n  \"roomId\" \"uuid\" NOT NULL,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"profileId\", \"roomId\"),\n  CONSTRAINT \"party_room_saves_useful_97cc4cae\" CHECK (favorite OR notify)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"party_room_saves\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"party_room_saves\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.party_room_saves.party_room_saves_profileId_idx_d9cdfcaf",
+    "label": "Create index \"party_room_saves_profileId_idx_d9cdfcaf\" on \"party_room_saves\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "party_room_saves_profileId_idx_d9cdfcaf",
+        "table": "party_room_saves"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"party_room_saves_profileId_idx_d9cdfcaf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"party_room_saves_profileId_idx_d9cdfcaf\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"party_room_saves_profileId_idx_d9cdfcaf\"",
+        "sql": "CREATE INDEX \"party_room_saves_profileId_idx_d9cdfcaf\" ON \"public\".\"party_room_saves\" (\"profileId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"party_room_saves_profileId_idx_d9cdfcaf\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"party_room_saves_profileId_idx_d9cdfcaf\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.party_room_saves.party_room_saves_roomId_idx_fe51d647",
+    "label": "Create index \"party_room_saves_roomId_idx_fe51d647\" on \"party_room_saves\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "party_room_saves_roomId_idx_fe51d647",
+        "table": "party_room_saves"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"party_room_saves_roomId_idx_fe51d647\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"party_room_saves_roomId_idx_fe51d647\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"party_room_saves_roomId_idx_fe51d647\"",
+        "sql": "CREATE INDEX \"party_room_saves_roomId_idx_fe51d647\" ON \"public\".\"party_room_saves\" (\"roomId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"party_room_saves_roomId_idx_fe51d647\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"party_room_saves_roomId_idx_fe51d647\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.party_room_saves.party_room_saves_profileId_fkey",
+    "label": "Add foreign key \"party_room_saves_profileId_fkey\" on \"party_room_saves\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "party_room_saves_profileId_fkey",
+        "table": "party_room_saves"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"party_room_saves_profileId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "party_room_saves_profileId_fkey",
+          "public",
+          "\"public\".\"party_room_saves\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"party_room_saves_profileId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"party_room_saves\"\nADD CONSTRAINT \"party_room_saves_profileId_fkey\"\nFOREIGN KEY (\"profileId\")\nREFERENCES \"public\".\"profiles\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"party_room_saves_profileId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "party_room_saves_profileId_fkey",
+          "public",
+          "\"public\".\"party_room_saves\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.party_room_saves.party_room_saves_roomId_fkey",
+    "label": "Add foreign key \"party_room_saves_roomId_fkey\" on \"party_room_saves\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "party_room_saves_roomId_fkey",
+        "table": "party_room_saves"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"party_room_saves_roomId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "party_room_saves_roomId_fkey",
+          "public",
+          "\"public\".\"party_room_saves\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"party_room_saves_roomId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"party_room_saves\"\nADD CONSTRAINT \"party_room_saves_roomId_fkey\"\nFOREIGN KEY (\"roomId\")\nREFERENCES \"public\".\"party_rooms\" (\"ownerId\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"party_room_saves_roomId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "party_room_saves_roomId_fkey",
+          "public",
+          "\"public\".\"party_room_saves\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "rowLevelSecurity.public.party_room_saves",
+    "label": "Enable row-level security on \"party_room_saves\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "rowLevelSecurity",
+        "name": "party_room_saves"
+      }
+    },
+    "precheck": [
+      {
+        "description": "check RLS is not already enabled on \"party_room_saves\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND NOT (\"c\".\"relrowsecurity\"))) AS \"result\"",
+        "params": [
+          "public",
+          "party_room_saves"
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "enable row-level security on \"party_room_saves\"",
+        "sql": "ALTER TABLE \"public\".\"party_room_saves\" ENABLE ROW LEVEL SECURITY"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify row-level security is enabled on \"party_room_saves\"",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"relnamespace\" WHERE (\"n\".\"nspname\" = $1 AND \"c\".\"relname\" = $2 AND \"c\".\"relrowsecurity\")) AS \"result\"",
+        "params": [
+          "public",
+          "party_room_saves"
+        ]
+      }
+    ]
+  }
+]

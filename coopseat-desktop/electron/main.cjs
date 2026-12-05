@@ -1,8 +1,11 @@
 const {
   app,
   BrowserWindow,
+  Menu,
+  Tray,
   desktopCapturer,
   ipcMain,
+  nativeImage,
   safeStorage,
   screen,
   session,
@@ -132,13 +135,18 @@ function deliverLink(raw) {
     win.webContents.send('auth:callback', link);
   else pendingLink = raw;
 }
+let quitting = false;
+let tray = null;
+function showWindow() {
+  if (!win || win.isDestroyed()) return;
+  if (win.isMinimized()) win.restore();
+  win.show();
+  win.focus();
+}
 app.on('second-instance', (_e, argv) => {
   const raw = findDeepLink(argv);
   if (raw) deliverLink(raw);
-  if (win) {
-    if (win.isMinimized()) win.restore();
-    win.focus();
-  }
+  showWindow();
 });
 const storeFile = () => path.join(app.getPath('userData'), 'secure-store.json');
 function readStore() {
@@ -414,6 +422,9 @@ function query(request) {
     p.stdin.end(JSON.stringify(request) + '\n');
   });
 }
+app.setAppUserModelId(
+  process.windowsStore ? 'Drafenous.CoopSeat!CoopSeat' : 'com.coopseat.desktop',
+);
 app.whenReady().then(() => {
   if (!gotLock) return;
   win = new BrowserWindow({
@@ -439,6 +450,7 @@ app.whenReady().then(() => {
     'speaker-selection',
     'display-capture',
     'clipboard-sanitized-write',
+    'notifications',
   ];
   session.defaultSession.setPermissionRequestHandler(
     (wc, permission, cb, details) =>
@@ -723,6 +735,10 @@ app.whenReady().then(() => {
     else if (action === 'top') {
       win.setAlwaysOnTop(!win.isAlwaysOnTop());
       return win.isAlwaysOnTop();
+    } else if (action === 'show' && win) {
+      if (win.isMinimized()) win.restore();
+      win.show();
+      win.focus();
     }
   });
   win.webContents.on('did-start-loading', () => {
@@ -733,6 +749,31 @@ app.whenReady().then(() => {
       `Ambiente: ${process.env.COOPSEAT_BFF_URL ? 'COOPSEAT_BFF_URL' : process.env.COOPSEAT_ENV || 'development'} | BFF: ${bffUrl}`,
     );
   win.loadURL(entry);
+  const icon = nativeImage.createFromPath(
+    path.join(__dirname, dev ? '../public/icon.png' : '../dist/icon.png'),
+  );
+  if (process.platform === 'win32' && !icon.isEmpty()) {
+    tray = new Tray(icon.resize({ width: 32, height: 32 }));
+    tray.setToolTip('CoopSeat');
+    tray.setContextMenu(
+      Menu.buildFromTemplate([
+        { label: 'Abrir CoopSeat', click: () => showWindow() },
+        {
+          label: 'Sair',
+          click: () => {
+            quitting = true;
+            app.quit();
+          },
+        },
+      ]),
+    );
+    tray.on('click', () => showWindow());
+  }
+  win.on('close', (event) => {
+    if (quitting || !tray) return;
+    event.preventDefault();
+    win.hide();
+  });
   win.on('focus', () => {
     void checkForUpdate();
   });
@@ -749,6 +790,7 @@ app.whenReady().then(() => {
 });
 app.on('window-all-closed', () => app.quit());
 app.on('before-quit', () => {
+  quitting = true;
   stopAudio();
   return stop();
 });

@@ -28,6 +28,10 @@
       "model": "PartyRoomModerator",
       "namespace": "public"
     },
+    "party_room_saves": {
+      "model": "PartyRoomSave",
+      "namespace": "public"
+    },
     "party_room_whitelist": {
       "model": "PartyRoomWhitelist",
       "namespace": "public"
@@ -54,6 +58,10 @@
     },
     "profiles": {
       "model": "Profile",
+      "namespace": "public"
+    },
+    "push_subscriptions": {
+      "model": "PushSubscription",
       "namespace": "public"
     },
     "rate_limit_hits": {
@@ -938,6 +946,110 @@
               "table": "party_room_moderators"
             }
           },
+          "PartyRoomSave": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "favorite": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "notify": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "profileId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "roomId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "profile": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "profileId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Profile",
+                  "namespace": "public"
+                }
+              },
+              "room": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "roomId"
+                  ],
+                  "targetFields": [
+                    "ownerId"
+                  ]
+                },
+                "to": {
+                  "model": "PartyRoom",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "favorite": {
+                  "column": "favorite"
+                },
+                "notify": {
+                  "column": "notify"
+                },
+                "profileId": {
+                  "column": "profileId"
+                },
+                "roomId": {
+                  "column": "roomId"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "party_room_saves"
+            }
+          },
           "PartyRoomWhitelist": {
             "fields": {
               "canStream": {
@@ -1538,6 +1650,114 @@
               "table": "profiles"
             }
           },
+          "PushSubscription": {
+            "fields": {
+              "auth": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "endpoint": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "locale": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "p256dh": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "profileId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "profile": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "profileId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Profile",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "auth": {
+                  "column": "auth"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "endpoint": {
+                  "column": "endpoint"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "locale": {
+                  "column": "locale"
+                },
+                "p256dh": {
+                  "column": "p256dh"
+                },
+                "profileId": {
+                  "column": "profileId"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "push_subscriptions"
+            }
+          },
           "RateLimitHit": {
             "fields": {
               "createdAt": {
@@ -2079,6 +2299,11 @@
               "namespaceId": "public",
               "tableName": "party_room_moderators"
             },
+            "party_room_saves": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "party_room_saves"
+            },
             "party_room_whitelist": {
               "kind": "rls",
               "namespaceId": "public",
@@ -2113,6 +2338,11 @@
               "kind": "rls",
               "namespaceId": "public",
               "tableName": "profiles"
+            },
+            "push_subscriptions": {
+              "kind": "rls",
+              "namespaceId": "public",
+              "tableName": "push_subscriptions"
             },
             "rate_limit_hits": {
               "kind": "rls",
@@ -2815,6 +3045,122 @@
                 }
               ]
             },
+            "party_room_saves": {
+              "checks": [
+                {
+                  "expression": "favorite OR notify",
+                  "name": "party_room_saves_useful_97cc4cae",
+                  "prefix": "party_room_saves_useful"
+                }
+              ],
+              "columns": {
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "favorite": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
+                "notify": {
+                  "codecId": "pg/bool@1",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nativeType": "bool",
+                  "nullable": false
+                },
+                "profileId": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": false,
+                  "typeRef": "AuthUserId"
+                },
+                "roomId": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": false,
+                  "typeRef": "AuthUserId"
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "profileId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "party_room_saves"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "profiles"
+                  }
+                },
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "roomId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "party_room_saves"
+                  },
+                  "target": {
+                    "columns": [
+                      "ownerId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "party_rooms"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "profileId"
+                  ],
+                  "name": "party_room_saves_profileId_idx_d9cdfcaf",
+                  "prefix": "party_room_saves_profileId_idx",
+                  "unique": false
+                },
+                {
+                  "columns": [
+                    "roomId"
+                  ],
+                  "name": "party_room_saves_roomId_idx_fe51d647",
+                  "prefix": "party_room_saves_roomId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "profileId",
+                  "roomId"
+                ]
+              },
+              "uniques": []
+            },
             "party_room_whitelist": {
               "columns": {
                 "canStream": {
@@ -3496,6 +3842,113 @@
                 }
               ]
             },
+            "push_subscriptions": {
+              "checks": [
+                {
+                  "expression": "length(endpoint) BETWEEN 8 AND 2000 AND endpoint LIKE 'https://%'",
+                  "name": "push_subscriptions_endpoint_847c8f4a",
+                  "prefix": "push_subscriptions_endpoint"
+                },
+                {
+                  "expression": "length(p256dh) BETWEEN 1 AND 200 AND length(auth) BETWEEN 1 AND 200",
+                  "name": "push_subscriptions_keys_20c08523",
+                  "prefix": "push_subscriptions_keys"
+                },
+                {
+                  "expression": "locale IN ('en', 'pt-BR')",
+                  "name": "push_subscriptions_locale_ec21fe9e",
+                  "prefix": "push_subscriptions_locale"
+                }
+              ],
+              "columns": {
+                "auth": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                },
+                "endpoint": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": false
+                },
+                "locale": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "p256dh": {
+                  "codecId": "pg/text@1",
+                  "nativeType": "text",
+                  "nullable": false
+                },
+                "profileId": {
+                  "codecId": "pg/uuid@1",
+                  "nativeType": "uuid",
+                  "nullable": false,
+                  "typeRef": "AuthUserId"
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "nativeType": "timestamptz",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "profileId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "push_subscriptions"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "profiles"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "profileId"
+                  ],
+                  "name": "push_subscriptions_profileId_idx_d9cdfcaf",
+                  "prefix": "push_subscriptions_profileId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "endpoint"
+                  ]
+                }
+              ]
+            },
             "rate_limit_hits": {
               "columns": {
                 "createdAt": {
@@ -3978,7 +4431,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "4ceeb2c25f9ffd0c80c70b95d3b0d75279132c8aa788828fca2e2b606570a067",
+    "storageHash": "3faa298653f2ae1ed6be3a6a6dad62885675bfaa2c900691a2a4e793b916a5ed",
     "types": {
       "AuthUserId": {
         "codecId": "pg/uuid@1",
@@ -3988,7 +4441,7 @@
     }
   },
   "execution": {
-    "executionHash": "ea7aeb7f9b1e13a14899fa91d6161c4437acfc791ed11070ffa2ce133d5e1828",
+    "executionHash": "0176f9f6bbc891fa5d016afd7d5e8a43695662e35623c78afd9e1a16eb7cc3e8",
     "mutations": {
       "defaults": [
         {
@@ -4047,6 +4500,21 @@
           "ref": {
             "entry": "party_room_moderators",
             "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "party_room_saves",
+            "field": "updatedAt",
             "namespace": "public"
           }
         },
@@ -4135,6 +4603,32 @@
           },
           "ref": {
             "entry": "profiles",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "push_subscriptions",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "push_subscriptions",
             "field": "updatedAt",
             "namespace": "public"
           }

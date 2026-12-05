@@ -2,9 +2,12 @@ import { useState } from 'react';
 import {
   Ban,
   Crown,
+  KeyRound,
   Radio,
   RadioTower,
   ShieldCheck,
+  ShieldMinus,
+  ShieldPlus,
   UserMinus,
   WifiOff,
 } from 'lucide-react';
@@ -19,6 +22,10 @@ export type ModerationActions = {
   kill(id: string): void;
   kick(id: string): void;
   ban(id: string, hours?: number): void;
+  appointModerator(nickname: string): void;
+  dismissModerator(id: string): void;
+  grantAccess(nickname: string): void;
+  revokeAccess(id: string): void;
 };
 type Props = {
   peers: Participant[];
@@ -26,6 +33,8 @@ type Props = {
   perms: ModPerms | null;
   selfRole: Participant['role'] | null;
   actions: ModerationActions;
+  /** Profiles on the owner's direct-access list. */
+  accessIds?: readonly string[];
 };
 
 const ROLE_ORDER = { owner: 0, moderator: 1, member: 2 };
@@ -37,6 +46,7 @@ export function ParticipantList({
   perms,
   selfRole,
   actions,
+  accessIds = [],
 }: Props) {
   const t = useT().party.people;
   const [menu, setMenu] = useState<string | null>(null);
@@ -47,6 +57,7 @@ export function ParticipantList({
       a.nick.localeCompare(b.nick),
   );
   // Nobody acts on the owner, and moderators don't act on each other.
+  const access = new Set(accessIds);
   const targetable = (p: Participant) =>
     p.id !== selfId &&
     p.role !== 'owner' &&
@@ -74,6 +85,41 @@ export function ParticipantList({
               ),
             ].filter(Boolean)
           : [];
+        const membershipItems =
+          selfRole === 'owner' && targetable(p)
+            ? [
+                p.role === 'moderator' ? (
+                  <MenuItem
+                    key="unmod"
+                    onClick={() => actions.dismissModerator(p.id)}
+                  >
+                    <ShieldMinus size={15} /> {t.removeMod}
+                  </MenuItem>
+                ) : (
+                  <MenuItem
+                    key="mod"
+                    onClick={() => actions.appointModerator(p.nick)}
+                  >
+                    <ShieldPlus size={15} /> {t.makeMod}
+                  </MenuItem>
+                ),
+                access.has(p.id) ? (
+                  <MenuItem
+                    key="unaccess"
+                    onClick={() => actions.revokeAccess(p.id)}
+                  >
+                    <KeyRound size={15} /> {t.revokeAccess}
+                  </MenuItem>
+                ) : (
+                  <MenuItem
+                    key="access"
+                    onClick={() => actions.grantAccess(p.nick)}
+                  >
+                    <KeyRound size={15} /> {t.grantAccess}
+                  </MenuItem>
+                ),
+              ]
+            : [];
         const removeItems = can
           ? [
               perms.kick && (
@@ -132,7 +178,8 @@ export function ParticipantList({
                 {t.streaming.toUpperCase()}
               </span>
             )}
-            {streamItems.length + removeItems.length > 0 && (
+            {streamItems.length + membershipItems.length + removeItems.length >
+              0 && (
               <DropdownMenu
                 label={t.actions(p.nick)}
                 open={menu === p.id}
@@ -141,9 +188,12 @@ export function ParticipantList({
                 menuClassName="min-w-[210px]"
               >
                 {streamItems}
-                {streamItems.length > 0 && removeItems.length > 0 && (
+                {streamItems.length > 0 && membershipItems.length > 0 && (
                   <MenuDivider />
                 )}
+                {membershipItems}
+                {(streamItems.length > 0 || membershipItems.length > 0) &&
+                  removeItems.length > 0 && <MenuDivider />}
                 {removeItems}
               </DropdownMenu>
             )}

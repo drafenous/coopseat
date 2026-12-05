@@ -24,6 +24,36 @@ export const whitelistEntrySchema = z
   .object({ nickname, canStream: z.boolean().default(false) })
   .strict();
 
+export const roomSaveSchema = z
+  .object({
+    favorite: z.boolean().optional(),
+    notify: z.boolean().optional(),
+  })
+  .strict()
+  .refine((value) => value.favorite !== undefined || value.notify !== undefined, {
+    message: 'invalid_input',
+  });
+
+export const pushSubscriptionSchema = z
+  .object({
+    endpoint: z
+      .string()
+      .trim()
+      .min(8)
+      .max(2000)
+      .refine((value) => value.startsWith('https://'), { message: 'invalid_input' }),
+    p256dh: z.string().trim().min(1).max(200),
+    auth: z.string().trim().min(1).max(200),
+    locale: z.enum(['en', 'pt-BR']),
+  })
+  .strict();
+
+export const pushEndpointSchema = z
+  .object({
+    endpoint: z.string().trim().min(8).max(2000),
+  })
+  .strict();
+
 export const profileRefSchema = z.object({ profileId }).strict();
 
 export const moderatorSchema = z

@@ -19,6 +19,7 @@ import {
   type Access,
   type BanEntry,
   type LiveAccess,
+  type RoomView,
 } from '../lib/party/api';
 import {
   coerceLayout,
@@ -59,6 +60,8 @@ type Options = {
   effect?: EffectIndex;
   /** Keeps the Sala bans list in sync after a ban from the people tab. */
   onBansChange?(bans: BanEntry[]): void;
+  /** Keeps the Sala lists in sync after a moderator or access change. */
+  onRoomChange?(room: RoomView): void;
 };
 
 const OFFLINE_POLL_MS = 30_000;
@@ -92,12 +95,15 @@ export function useParty({
   smoothing = 0,
   effect = 0,
   onBansChange,
+  onRoomChange,
 }: Options) {
   const t = useT().party;
   const tRef = useRef(t);
   tRef.current = t;
   const onBansChangeRef = useRef(onBansChange);
   onBansChangeRef.current = onBansChange;
+  const onRoomChangeRef = useRef(onRoomChange);
+  onRoomChangeRef.current = onRoomChange;
   const [access, setAccessState] = useState<Access | null>(null);
   const accessRef = useRef<Access | null>(null);
   const [phase, setPhase] = useState<PartyPhase>('loading');
@@ -639,6 +645,24 @@ export function useParty({
         onBansChangeRef.current?.(r.bans);
       }, tRef.current.banned),
     deleteMessage: (id: string) => signal.send({ t: 'chat_delete', id }),
+    appointModerator: (nickname: string) =>
+      act(async () => {
+        onRoomChangeRef.current?.(
+          await partyApi.addModerator({ nickname }),
+        );
+      }),
+    dismissModerator: (id: string) =>
+      act(async () => {
+        onRoomChangeRef.current?.(await partyApi.removeModerator(id));
+      }),
+    grantAccess: (nickname: string) =>
+      act(async () => {
+        onRoomChangeRef.current?.(await partyApi.allow(nickname, false));
+      }),
+    revokeAccess: (id: string) =>
+      act(async () => {
+        onRoomChangeRef.current?.(await partyApi.disallow(id));
+      }),
   };
 
   const sendChat = useCallback(

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import {
   Link2,
+  Share2,
   MessageSquare,
   PanelLeftClose,
   PanelRightClose,
@@ -54,6 +55,16 @@ export function RoomPanel({
       () => setNotice(t.copied),
       () => setError(shareUrl),
     );
+  const share = () => {
+    if (!navigator.share) {
+      copy();
+      return;
+    }
+    void navigator.share({ url: shareUrl }).catch((error: unknown) => {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      copy();
+    });
+  };
   const tabs: { id: Tab; label: string; icon: typeof Users; badge?: number }[] =
     [
       {
@@ -84,6 +95,9 @@ export function RoomPanel({
           </h2>
           <IconButton size="sm" label={t.copyLink} onClick={copy}>
             <Link2 size={16} />
+          </IconButton>
+          <IconButton size="sm" label={t.share} onClick={share}>
+            <Share2 size={16} />
           </IconButton>
           <IconButton
             size="sm"
@@ -158,6 +172,10 @@ export function RoomPanel({
             perms={p.perms}
             selfRole={p.self?.role ?? null}
             actions={p.moderation}
+            accessIds={
+              ownerSettings?.room?.whitelist.map((entry) => entry.profileId) ??
+              []
+            }
           />
         )}
         {tab === 'settings' && p.isOwner && ownerSettings && (

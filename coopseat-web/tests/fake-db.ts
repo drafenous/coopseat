@@ -108,6 +108,11 @@ function roomProfileUnique(rows: Row[]): boolean {
 }
 
 /** Mirrors the partial unique index party_sessions_one_active. */
+function endpointUnique(rows: Row[]): boolean {
+  const keys = rows.map((row) => row.endpoint);
+  return new Set(keys).size === keys.length;
+}
+
 function oneActiveSession(rows: Row[]): boolean {
   const active = rows.filter((r) => r.endedAt === null).map((r) => r.roomId);
   return new Set(active).size === active.length;
@@ -130,6 +135,8 @@ export function createFakeDb() {
     PartyRoomWhitelist: [] as Row[],
     PartyRoomModerator: [] as Row[],
     PartyRoomBan: [] as Row[],
+    PartyRoomSave: [] as Row[],
+    PushSubscription: [] as Row[],
     PartySession: [] as Row[],
     PartySessionParticipant: [] as Row[],
     PartyModerationEvent: [] as Row[],
@@ -267,6 +274,29 @@ export function createFakeDb() {
             createdAt: now(),
           }),
           roomProfileUnique,
+        );
+      },
+      get PartyRoomSave() {
+        return table(
+          data.PartyRoomSave,
+          () => ({
+            favorite: false,
+            notify: false,
+            createdAt: now(),
+            updatedAt: now(),
+          }),
+          roomProfileUnique,
+        );
+      },
+      get PushSubscription() {
+        return table(
+          data.PushSubscription,
+          () => ({
+            id: randomUUID(),
+            createdAt: now(),
+            updatedAt: now(),
+          }),
+          endpointUnique,
         );
       },
       get PartyRoomBan() {

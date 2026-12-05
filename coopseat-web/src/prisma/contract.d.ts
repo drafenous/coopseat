@@ -34,9 +34,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'4ceeb2c25f9ffd0c80c70b95d3b0d75279132c8aa788828fca2e2b606570a067'>;
+  StorageHashBase<'3faa298653f2ae1ed6be3a6a6dad62885675bfaa2c900691a2a4e793b916a5ed'>;
 export type ExecutionHash =
-  ExecutionHashBase<'ea7aeb7f9b1e13a14899fa91d6161c4437acfc791ed11070ffa2ce133d5e1828'>;
+  ExecutionHashBase<'0176f9f6bbc891fa5d016afd7d5e8a43695662e35623c78afd9e1a16eb7cc3e8'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -323,6 +323,14 @@ export type FieldOutputTypes = {
       readonly profileId: CodecTypes['pg/uuid@1']['output'];
       readonly roomId: CodecTypes['pg/uuid@1']['output'];
     };
+    readonly PartyRoomSave: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly favorite: CodecTypes['pg/bool@1']['output'];
+      readonly notify: CodecTypes['pg/bool@1']['output'];
+      readonly profileId: CodecTypes['pg/uuid@1']['output'];
+      readonly roomId: CodecTypes['pg/uuid@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
     readonly PartyRoomWhitelist: {
       readonly canStream: CodecTypes['pg/bool@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -374,6 +382,16 @@ export type FieldOutputTypes = {
       readonly nicknameKey: CodecTypes['pg/text@1']['output'] | null;
       readonly termsAcceptedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly termsVersion: CodecTypes['pg/text@1']['output'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
+    readonly PushSubscription: {
+      readonly auth: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly endpoint: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly locale: CodecTypes['pg/text@1']['output'];
+      readonly p256dh: CodecTypes['pg/text@1']['output'];
+      readonly profileId: CodecTypes['pg/uuid@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
     readonly RateLimitHit: {
@@ -502,6 +520,14 @@ export type FieldInputTypes = {
       readonly profileId: CodecTypes['pg/uuid@1']['input'];
       readonly roomId: CodecTypes['pg/uuid@1']['input'];
     };
+    readonly PartyRoomSave: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly favorite: CodecTypes['pg/bool@1']['input'];
+      readonly notify: CodecTypes['pg/bool@1']['input'];
+      readonly profileId: CodecTypes['pg/uuid@1']['input'];
+      readonly roomId: CodecTypes['pg/uuid@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
     readonly PartyRoomWhitelist: {
       readonly canStream: CodecTypes['pg/bool@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -553,6 +579,16 @@ export type FieldInputTypes = {
       readonly nicknameKey: CodecTypes['pg/text@1']['input'] | null;
       readonly termsAcceptedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly termsVersion: CodecTypes['pg/text@1']['input'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly PushSubscription: {
+      readonly auth: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly endpoint: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly locale: CodecTypes['pg/text@1']['input'];
+      readonly p256dh: CodecTypes['pg/text@1']['input'];
+      readonly profileId: CodecTypes['pg/uuid@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
     readonly RateLimitHit: {
@@ -670,6 +706,14 @@ export type StorageColumnTypes = {
       readonly profileId: CodecTypes['pg/uuid@1']['output'];
       readonly roomId: CodecTypes['pg/uuid@1']['output'];
     };
+    readonly party_room_saves: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly favorite: CodecTypes['pg/bool@1']['output'];
+      readonly notify: CodecTypes['pg/bool@1']['output'];
+      readonly profileId: CodecTypes['pg/uuid@1']['output'];
+      readonly roomId: CodecTypes['pg/uuid@1']['output'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
     readonly party_room_whitelist: {
       readonly canStream: CodecTypes['pg/bool@1']['output'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -732,6 +776,16 @@ export type StorageColumnTypes = {
       readonly nicknameKey: CodecTypes['pg/text@1']['output'] | null;
       readonly termsAcceptedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
       readonly termsVersion: CodecTypes['pg/text@1']['output'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
+    readonly push_subscriptions: {
+      readonly auth: CodecTypes['pg/text@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly endpoint: CodecTypes['pg/text@1']['output'];
+      readonly id: CodecTypes['pg/uuid@1']['output'];
+      readonly locale: CodecTypes['pg/text@1']['output'];
+      readonly p256dh: CodecTypes['pg/text@1']['output'];
+      readonly profileId: CodecTypes['pg/uuid@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
     readonly rate_limit_hits: {
@@ -849,6 +903,14 @@ export type StorageColumnInputTypes = {
       readonly profileId: CodecTypes['pg/uuid@1']['input'];
       readonly roomId: CodecTypes['pg/uuid@1']['input'];
     };
+    readonly party_room_saves: {
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly favorite: CodecTypes['pg/bool@1']['input'];
+      readonly notify: CodecTypes['pg/bool@1']['input'];
+      readonly profileId: CodecTypes['pg/uuid@1']['input'];
+      readonly roomId: CodecTypes['pg/uuid@1']['input'];
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
     readonly party_room_whitelist: {
       readonly canStream: CodecTypes['pg/bool@1']['input'];
       readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
@@ -911,6 +973,16 @@ export type StorageColumnInputTypes = {
       readonly nicknameKey: CodecTypes['pg/text@1']['input'] | null;
       readonly termsAcceptedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
       readonly termsVersion: CodecTypes['pg/text@1']['input'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly push_subscriptions: {
+      readonly auth: CodecTypes['pg/text@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly endpoint: CodecTypes['pg/text@1']['input'];
+      readonly id: CodecTypes['pg/uuid@1']['input'];
+      readonly locale: CodecTypes['pg/text@1']['input'];
+      readonly p256dh: CodecTypes['pg/text@1']['input'];
+      readonly profileId: CodecTypes['pg/uuid@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
     readonly rate_limit_hits: {
@@ -1053,6 +1125,17 @@ export namespace Models {
     room: public_PartyRoom;
     readonly [RelationKeys]?: 'profile' | 'room';
   };
+  export type public_PartyRoomSave = {
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    favorite: CodecTypes['pg/bool@1']['output'];
+    notify: CodecTypes['pg/bool@1']['output'];
+    profileId: CodecTypes['pg/uuid@1']['output'];
+    roomId: CodecTypes['pg/uuid@1']['output'];
+    updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    profile: public_Profile;
+    room: public_PartyRoom;
+    readonly [RelationKeys]?: 'profile' | 'room';
+  };
   export type public_PartyRoomWhitelist = {
     canStream: CodecTypes['pg/bool@1']['output'];
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -1117,6 +1200,18 @@ export namespace Models {
     termsVersion: CodecTypes['pg/text@1']['output'] | null;
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     readonly [RelationKeys]?: never;
+  };
+  export type public_PushSubscription = {
+    auth: CodecTypes['pg/text@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    endpoint: CodecTypes['pg/text@1']['output'];
+    id: CodecTypes['pg/uuid@1']['output'];
+    locale: CodecTypes['pg/text@1']['output'];
+    p256dh: CodecTypes['pg/text@1']['output'];
+    profileId: CodecTypes['pg/uuid@1']['output'];
+    updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    profile: public_Profile;
+    readonly [RelationKeys]?: 'profile';
   };
   export type public_RateLimitHit = {
     createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
@@ -1187,12 +1282,14 @@ export declare const models: {
     PartyRoom: Models.public_PartyRoom;
     PartyRoomBan: Models.public_PartyRoomBan;
     PartyRoomModerator: Models.public_PartyRoomModerator;
+    PartyRoomSave: Models.public_PartyRoomSave;
     PartyRoomWhitelist: Models.public_PartyRoomWhitelist;
     PartySession: Models.public_PartySession;
     PartySessionParticipant: Models.public_PartySessionParticipant;
     PlatformPolicy: Models.public_PlatformPolicy;
     PlatformSanction: Models.public_PlatformSanction;
     Profile: Models.public_Profile;
+    PushSubscription: Models.public_PushSubscription;
     RateLimitHit: Models.public_RateLimitHit;
     RelayCredential: Models.public_RelayCredential;
     RelayPolicy: Models.public_RelayPolicy;
@@ -1721,6 +1818,93 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly party_room_saves: {
+              columns: {
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly favorite: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                };
+                readonly notify: {
+                  readonly nativeType: 'bool';
+                  readonly codecId: 'pg/bool@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/bool@1', false>;
+                  };
+                };
+                readonly profileId: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly typeRef: 'AuthUserId';
+                };
+                readonly roomId: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly typeRef: 'AuthUserId';
+                };
+                readonly updatedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['profileId', 'roomId'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'party_room_saves_profileId_idx_d9cdfcaf';
+                  readonly prefix: 'party_room_saves_profileId_idx';
+                  readonly columns: readonly ['profileId'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'party_room_saves_roomId_idx_fe51d647';
+                  readonly prefix: 'party_room_saves_roomId_idx';
+                  readonly columns: readonly ['roomId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'party_room_saves';
+                    readonly columns: readonly ['profileId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'profiles';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'party_room_saves';
+                    readonly columns: readonly ['roomId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'party_rooms';
+                    readonly columns: readonly ['ownerId'];
+                  };
+                },
+              ];
+            };
             readonly party_room_whitelist: {
               columns: {
                 readonly canStream: {
@@ -2225,6 +2409,76 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly push_subscriptions: {
+              columns: {
+                readonly auth: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly createdAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                };
+                readonly endpoint: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly id: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                };
+                readonly locale: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly p256dh: {
+                  readonly nativeType: 'text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                };
+                readonly profileId: {
+                  readonly nativeType: 'uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly typeRef: 'AuthUserId';
+                };
+                readonly updatedAt: {
+                  readonly nativeType: 'timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['endpoint'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'push_subscriptions_profileId_idx_d9cdfcaf';
+                  readonly prefix: 'push_subscriptions_profileId_idx';
+                  readonly columns: readonly ['profileId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'push_subscriptions';
+                    readonly columns: readonly ['profileId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'profiles';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly rate_limit_hits: {
               columns: {
                 readonly createdAt: {
@@ -2630,6 +2884,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'PartyRoomModerator';
     };
+    readonly party_room_saves: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PartyRoomSave';
+    };
     readonly party_room_whitelist: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'PartyRoomWhitelist';
@@ -2655,6 +2913,10 @@ type ContractBase = Omit<
       readonly model: 'PlatformSanction';
     };
     readonly profiles: { readonly namespace: 'public' & NamespaceId; readonly model: 'Profile' };
+    readonly push_subscriptions: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'PushSubscription';
+    };
     readonly rate_limit_hits: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'RateLimitHit';
@@ -3178,6 +3440,78 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly PartyRoomSave: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly favorite: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly notify: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/bool@1' };
+              };
+              readonly profileId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly roomId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly profile: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Profile';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['profileId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+              readonly room: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'PartyRoom';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['roomId'];
+                  readonly targetFields: readonly ['ownerId'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'party_room_saves';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly favorite: { readonly column: 'favorite' };
+                readonly notify: { readonly column: 'notify' };
+                readonly profileId: { readonly column: 'profileId' };
+                readonly roomId: { readonly column: 'roomId' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
           readonly PartyRoomWhitelist: {
             readonly fields: {
               readonly canStream: {
@@ -3563,6 +3897,76 @@ type ContractBase = Omit<
                 readonly nicknameKey: { readonly column: 'nicknameKey' };
                 readonly termsAcceptedAt: { readonly column: 'termsAcceptedAt' };
                 readonly termsVersion: { readonly column: 'termsVersion' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly PushSubscription: {
+            readonly fields: {
+              readonly auth: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly endpoint: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly locale: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly p256dh: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly profileId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly profile: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Profile';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['profileId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'push_subscriptions';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly auth: { readonly column: 'auth' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly endpoint: { readonly column: 'endpoint' };
+                readonly id: { readonly column: 'id' };
+                readonly locale: { readonly column: 'locale' };
+                readonly p256dh: { readonly column: 'p256dh' };
+                readonly profileId: { readonly column: 'profileId' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
@@ -3993,6 +4397,15 @@ type ContractBase = Omit<
           };
         },
         {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'party_room_saves';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
           readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'party_room_whitelist';
@@ -4047,6 +4460,23 @@ type ContractBase = Omit<
           readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'profiles';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'push_subscriptions';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'push_subscriptions';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

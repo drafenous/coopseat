@@ -5,17 +5,20 @@ import {
 } from '@coopseat/ui/party-protocol';
 import { permissionsFor } from '@/lib/gates';
 import { NICKNAME_PATTERN } from '@/lib/validation/account';
+import { after } from 'next/server';
 import { adminDb } from '@/prisma/db';
 import { accountPermissions } from '../account';
 import { auth as authErrors } from '../auth-errors';
 import { gotrue } from '../gotrue';
 import { ApiError } from '../http';
 import { getPlatformPolicy } from '../platform-policy';
+import { env } from '../env';
 import { ensureProfile, isUniqueViolation } from '../profiles';
 import { rateLimit } from '../rate-limit';
 import type { AuthContext } from '../session';
 import { verifyRoomPassword } from './password';
 import { getPartyPolicy, roomCapacity, type PartyPolicy } from './policy';
+import { notifyRoomOpened } from './push';
 import { activeSanctions, isBlocked, type SanctionScope } from './sanctions';
 import { signalCommand, signalKickHeld } from './signal';
 import type { RoomTokenInput } from './tokens';
@@ -418,6 +421,21 @@ async function durableCanStream(
   return Boolean(listed?.canStream);
 }
 
+/** Sends after the response so the join does not wait on the push service. */
+function scheduleRoomPush(roomId: string, nickname: string, excludeProfileId: string) {
+  if (!env.vapidPublicKey || !env.vapidPrivateKey) return;
+  const run = () => {
+    void notifyRoomOpened({ roomId, nickname, excludeProfileId }).catch((err) => {
+      console.error('room push failed', err);
+    });
+  };
+  try {
+    after(run);
+  } catch {
+    run();
+  }
+}
+
 /**
  * Opens the room's live session when none exists, then admits the caller.
  * The owner can always open their room. Anyone else needs a durable `canStream` on the allow list.
@@ -458,11 +476,14 @@ export async function openLiveSession(input: {
 
   if (!(await getActiveSession(owner.id, policy))) {
     const db = await adminDb();
+    let created = false;
     try {
       await db.orm.public.PartySession.create({ roomId: owner.id });
+      created = true;
     } catch (err) {
       if (!isUniqueViolation(err)) throw err;
     }
+    if (created) scheduleRoomPush(owner.id, owner.nickname, viewer.profileId);
   }
 
   return decideAccess({
